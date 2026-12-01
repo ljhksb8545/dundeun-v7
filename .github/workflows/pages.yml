@@ -1,0 +1,65 @@
+# 웹 배포: main에 올리면 빌드해서 GitHub Pages에 올린다(웹·아이폰·PC 공통 주소).
+# 시장 데이터는 '시장 데이터' 워크플로가 남긴 캐시를 쓰고, 캐시가 없으면(처음) 여기서 한 번 받는다.
+name: 웹 배포
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: 최근 시장 데이터 가져오기(캐시)
+        id: data
+        uses: actions/cache/restore@v4
+        with:
+          path: public/data
+          key: market-data-none
+          restore-keys: market-data-
+      - name: 캐시가 없으면 시장 데이터 받기
+        if: steps.data.outputs.cache-matched-key == ''
+        env:
+          FSS_KEY: ${{ secrets.FSS_KEY }}
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: npx tsx scripts/collect/run.ts --out public/data
+      - name: 처음 받은 데이터를 캐시에 남기기
+        if: steps.data.outputs.cache-matched-key == ''
+        uses: actions/cache/save@v4
+        with:
+          path: public/data
+          key: market-data-${{ github.run_id }}
+      - name: 앱 빌드
+        env:
+          VITE_GOOGLE_CLIENT_ID_WEB: ${{ vars.GOOGLE_CLIENT_ID_WEB }}
+        run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
