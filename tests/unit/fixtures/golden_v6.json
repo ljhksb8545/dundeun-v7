@@ -1,0 +1,163 @@
+{
+ "source": "C:/dev/dundeun-pension core (v6.2, data/tax_rules.json)",
+ "cases": [
+  {
+   "fn": "pensionTaxRate",
+   "args": [
+    55
+   ],
+   "v6": 0.055
+  },
+  {
+   "fn": "pensionTaxRate",
+   "args": [
+    69
+   ],
+   "v6": 0.055
+  },
+  {
+   "fn": "pensionTaxRate",
+   "args": [
+    70
+   ],
+   "v6": 0.044
+  },
+  {
+   "fn": "pensionTaxRate",
+   "args": [
+    79
+   ],
+   "v6": 0.044
+  },
+  {
+   "fn": "pensionTaxRate",
+   "args": [
+    80
+   ],
+   "v6": 0.033
+  },
+  {
+   "fn": "retireTaxPayRatio",
+   "args": [
+    1
+   ],
+   "v6": 0.7
+  },
+  {
+   "fn": "retireTaxPayRatio",
+   "args": [
+    10
+   ],
+   "v6": 0.7
+  },
+  {
+   "fn": "retireTaxPayRatio",
+   "args": [
+    11
+   ],
+   "v6": 0.6
+  },
+  {
+   "fn": "retireTaxPayRatio",
+   "args": [
+    21
+   ],
+   "v6": 0.5
+  },
+  {
+   "fn": "incomeTax",
+   "args": [
+    10000000
+   ],
+   "v6": 660000.0
+  },
+  {
+   "fn": "incomeTax",
+   "args": [
+    60000000
+   ],
+   "v6": 9504000.0
+  },
+  {
+   "fn": "pensionIncomeDeduction",
+   "args": [
+    5000000
+   ],
+   "v6": 4100000.0
+  },
+  {
+   "fn": "pensionIncomeDeduction",
+   "args": [
+    20000000
+   ],
+   "v6": 6900000.0
+  },
+  {
+   "fn": "privatePensionTax",
+   "args": [
+    15000000,
+    62,
+    0
+   ],
+   "v6": 825000.0,
+   "method": "저율"
+  },
+  {
+   "fn": "privatePensionTax",
+   "args": [
+    15000001,
+    62,
+    0
+   ],
+   "v6": 567600.0594000001,
+   "method": "종합과세"
+  },
+  {
+   "fn": "privatePensionTax",
+   "args": [
+    30000000,
+    66,
+    20000000
+   ],
+   "v6": 3646500.0,
+   "method": "종합과세"
+  },
+  {
+   "fn": "privatePensionTax",
+   "args": [
+    40000000,
+    72,
+    0
+   ],
+   "v6": 3745500.0000000005,
+   "method": "종합과세"
+  },
+  {
+   "fn": "withdrawalLimit",
+   "args": [
+    300000000,
+    1
+   ],
+   "v6": 36000000.0
+  },
+  {
+   "fn": "withdrawalLimit",
+   "args": [
+    300000000,
+    10
+   ],
+   "v6": 360000000.0
+  },
+  {
+   "fn": "judgeHealth",
+   "args": [
+    25000000,
+    0,
+    0,
+    12000000
+   ],
+   "v6": 898750.0000000001,
+   "keeps": false
+  }
+ ]
+}
