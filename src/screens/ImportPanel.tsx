@@ -14,6 +14,7 @@ import { applyHoldings, countByStatus, diffHoldings, resolveRows, type ApplyMode
 import { importExcel } from "../importers/excelImport";
 import { FIELD_LABEL, parseTable, textToTable, type ColumnMap, type ImportRow, type TableResult } from "../importers/table";
 import PhotoImport from "./PhotoImport";
+import { findByName } from "../importers/etfSearch";
 import { readAiKey } from "./AiKeyCard";
 
 type Tab = "excel" | "paste" | "manual" | "photo";
@@ -114,8 +115,8 @@ export default function ImportPanel({ initialAccount }: { initialAccount?: strin
                 <button type="button" className="btn primary" onClick={readPaste} disabled={!paste.trim()}>읽기</button>
               </div>
             )}
-            {tab === "manual" && <ManualEntry onAdd={(r) => setManual((m) => [...m.filter((x) => x.code !== r.code), r])} rows={manual} onRemove={(code) => setManual((m) => m.filter((x) => x.code !== code))} />}
-            {tab === "photo" && <PhotoImport onRows={(r) => { setManual(r); setTab("manual"); }} />}
+            {tab === "manual" && <ManualEntry onAdd={(r) => setManual((m) => [...m.filter((x) => x.code !== r.code), r])} rows={manual} onRemove={(id) => setManual((m) => m.filter((x) => (x.code || x.name) !== id))} />}
+            {tab === "photo" && <PhotoImport onRows={(r) => { setManual(r.map((x) => (x.code || !index ? x : { ...x, code: findByName(index, x.name)?.code ?? "" }))); setTab("manual"); }} />}
           </div>
           {error && <p className="banner warn" role="alert">{error}</p>}
           {done && <p className="banner info" role="status" data-testid="import-done">{done}</p>}
@@ -186,7 +187,7 @@ function ManualEntry({ onAdd, rows, onRemove }: { onAdd: (r: ImportRow) => void;
       {rows.length > 0 && (
         <ul className="list">
           {rows.map((r) => (
-            <li key={r.code} className="row"><span>{r.name} · {shares(r.qty)}</span><button type="button" className="btn link" onClick={() => onRemove(r.code)}>빼기</button></li>
+            <li key={r.code || r.name} className="row" data-testid="manual-row"><span>{r.name} · {shares(r.qty)}</span><button type="button" className="btn link" onClick={() => onRemove(r.code || r.name)}>빼기</button></li>
           ))}
         </ul>
       )}

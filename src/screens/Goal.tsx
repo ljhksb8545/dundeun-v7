@@ -5,6 +5,8 @@ import { IconAlert, IconCheck, IconChevron, IconShield, IconUpload } from "../ap
 import { go } from "../app/router";
 import { useApp } from "../app/store";
 import { useModel } from "../app/useModel";
+import { usePlainWords } from "../app/usePlainWords";
+import { goalSentence } from "../domain/explain";
 import LineChart from "../components/LineChart";
 import { Badge, Card, Disclaimer, Progress } from "../components/ui";
 
@@ -30,6 +32,9 @@ export default function Goal() {
     const s = model?.guard.series ?? [];
     return { xs: s.map((p) => new Date(`${p.month}-01T00:00:00`).getTime() / 1000), ys: s.map((p) => p.value) };
   }, [model]);
+  const r0 = model && !model.empty ? (phase === "before" ? model.before : model.after) : null;
+  const rule = r0 ? goalSentence({ phaseLabel: phase === "before" ? "퇴직 직후" : "국민연금 시작 뒤", netMonthly: r0.netMonthly, target: model!.data.profile.targetMonthly, targetPct: r0.targetPct, gapMonthly: r0.gapMonthly }) : "";
+  const plain = usePlainWords(rule);
   if (!model) return <p className="muted">불러오는 중이에요…</p>;
   if (model.empty) return <section data-screen="goal"><EmptyStart /></section>;
   const r = phase === "before" ? model.before : model.after;
@@ -53,6 +58,7 @@ export default function Goal() {
             월 {man(Math.abs(r.gapMonthly))} {r.gapMonthly < 0 ? "부족" : "여유"}
           </span>
         </div>
+        <p className="small" data-testid="goal-sentence" style={{ marginBottom: 0 }}>{plain.text}{plain.byAi && <span className="muted"> (AI가 쉬운 말로 바꿈, 숫자는 계산 그대로)</span>}</p>
         <details className="fold">
           <summary>어떻게 계산했나요?</summary>
           <p className="small muted">
