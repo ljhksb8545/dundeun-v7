@@ -1,8 +1,9 @@
 // 앱 틀: 휴대폰은 아래 탭 3개, PC(폭 900px 이상)는 왼쪽 세로 메뉴. 설정은 오른쪽 위 톱니바퀴 하나.
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { IconExplore, IconGear, IconGoal, IconHoldings, LogoMark } from "./icons";
 import { go, TABS, useRoute, type TabId } from "./router";
 import { useThemeMode } from "./themeMode";
+import { useApp } from "./store";
 import Goal from "../screens/Goal";
 
 // 첫 화면(내 목표)만 바로 싣고, 나머지는 눌렀을 때 불러온다(첫 화면 2초 안 목표).
@@ -37,6 +38,11 @@ function TabButtons() {
 export default function App() {
   const route = useRoute();
   const [themeMode, setThemeMode] = useThemeMode();
+  const sample = useApp((s) => s.sample);
+  const exitSample = useApp((s) => s.exitSample);
+  const refreshMarket = useApp((s) => s.refreshMarket);
+  // 시작할 때 시장 자료(바뀐 것만) 받기
+  useEffect(() => { void refreshMarket(); }, [refreshMarket]);
   const title = route.tab === "settings" ? "설정" : TABS.find((t) => t.id === route.tab)?.label ?? "든든연금";
 
   return (
@@ -55,11 +61,17 @@ export default function App() {
           </button>
         </header>
         <main className="main" id="main">
+          {sample && (
+            <div className="banner sample row" role="status" data-testid="sample-banner">
+              <span>샘플 · 저장되지 않아요</span>
+              <button type="button" className="btn" style={{ minHeight: 40 }} onClick={() => void exitSample()}>샘플 끝내기</button>
+            </div>
+          )}
           <Suspense fallback={<p className="muted">불러오는 중이에요…</p>}>
             {route.tab === "goal" && <Goal />}
             {route.tab === "holdings" && <Holdings parts={route.parts} />}
             {route.tab === "explore" && <Explore parts={route.parts} />}
-            {route.tab === "settings" && <Settings themeMode={themeMode} onThemeMode={setThemeMode} />}
+            {route.tab === "settings" && <Settings themeMode={themeMode} onThemeMode={setThemeMode} parts={route.parts} />}
           </Suspense>
         </main>
       </div>

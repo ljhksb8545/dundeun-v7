@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { classify, downsample, parseEok, parseFinlife, parseNaverInfo, parseNaverList, parseYahooChart, parseDataGoKrEtf, summarize, topByProvider } from "../../scripts/collect/build";
+import { classify, cleanDividends, downsample, parseEok, parseFinlife, parseNaverInfo, parseNaverList, parseYahooChart, parseDataGoKrEtf, summarize, topByProvider } from "../../scripts/collect/build";
 import { runCollect, type FetchJson } from "../../scripts/collect/run";
 import { asOfLabel, loadHistory, loadMarket, setMarketDb } from "../../src/data/market";
 import { annualize, erodesPrincipal, range52, totalReturn, trailingYield, type Point } from "../../src/domain/returns";
@@ -46,6 +46,8 @@ describe("실제 수익 계산", () => {
     expect(erodesPrincipal(5, 12)).toBe(true);
     expect(erodesPrincipal(11, 12)).toBe(false);
     expect(erodesPrincipal(null, 12)).toBe(false);
+    expect(erodesPrincipal(-3, 0.6)).toBe(false); // 분배가 거의 없는 성장형의 가격 하락은 원금 감소가 아니다
+    expect(erodesPrincipal(-0.7, 16)).toBe(true);
     const series: Point[] = Array.from({ length: 30 }, (_, i) => [day(2026, 11, 1) + i, 100 + i] as Point);
     expect(range52(series, day(2026, 11, 30))).toMatchObject({ high: 129, low: 100 });
   });
@@ -74,6 +76,11 @@ describe("수집 원자료 읽기", () => {
     expect(classify("ACE 미국30년국채액티브(H)")).toEqual({ category: "bond", safe: true });
     expect(classify("TIGER 리츠부동산인프라")).toEqual({ category: "reit", safe: false });
     expect(classify("KODEX 레버리지")).toEqual({ category: "growth", safe: false });
+  });
+  it("말이 안 되는 분배금(그날 가격의 20% 초과)은 버린다", () => {
+    const r = cleanDividends({ p: [[day(2026, 4, 28), 18475], [day(2026, 4, 29), 18400]], d: [[day(2026, 4, 29), 287320.78], [day(2026, 4, 29) + 1, 30]], firstTrade: null });
+    expect(r.hist.d).toEqual([[day(2026, 4, 29) + 1, 30]]);
+    expect(r.dropped).toHaveLength(1);
   });
   it("오래된 가격은 주마다 하나로 줄인다", () => {
     const p: Point[] = [];

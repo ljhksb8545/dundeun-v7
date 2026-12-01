@@ -4,6 +4,7 @@ import { TYPE_STATS } from "../config/assumptions";
 import { RETIRE_RISK_LIMIT } from "../config/taxRules";
 import type { EtfInfo } from "./etf";
 import { assetTypeOf } from "./etf";
+import { erodesPrincipal } from "./returns";
 import { PROJECTION_CAP } from "./income";
 import type { Position } from "./holdingsView";
 import { RETIRE_TYPES, type AppData, type AssetType } from "./types";
@@ -138,15 +139,15 @@ export function eligibleFor(etf: EtfInfo, accountType: string, needSafe: boolean
 
 /**
  * 교체 후보(최대 3개): 원하는 유형에서, 이 계좌에 넣을 수 있고, 원금 감소가 아닌 ETF를
- * 3년 실제 수익(없으면 1년) 높은 순 → 보수 낮은 순으로. 순자산 100억 원 미만은 뺀다. "후보"일 뿐이다.
+ * 순자산이 큰 순(많이 쓰이는 대표 상품 먼저) → 보수 낮은 순으로. 순자산 500억 원 미만은 뺀다.
+ * 지난 수익이 높은 순으로 고르면 좁은 테마 상품만 올라와서(2026-12-01 확인) 쓰지 않는다. "후보"일 뿐이다.
  */
 export function replacementCandidates(etfs: EtfInfo[], type: AssetType, accountType: string, needSafe: boolean, excludeCodes: string[] = []): EtfInfo[] {
-  const score = (e: EtfInfo) => e.ret3y ?? e.ret1y ?? -999;
   return etfs
     .filter((e) => assetTypeOf(e.category) === type && !excludeCodes.includes(e.code) && eligibleFor(e, accountType, needSafe))
-    .filter((e) => (e.aum ?? 0) >= 100)
-    .filter((e) => !(e.ret1y !== null && e.yieldPct !== null && (e.ret1y < 0 || e.yieldPct - e.ret1y >= 3)))
-    .sort((a, b) => score(b) - score(a) || (a.fee ?? 9) - (b.fee ?? 9))
+    .filter((e) => (e.aum ?? 0) >= 500)
+    .filter((e) => !erodesPrincipal(e.ret1y, e.yieldPct))
+    .sort((a, b) => (b.aum ?? 0) - (a.aum ?? 0) || (a.fee ?? 9) - (b.fee ?? 9))
     .slice(0, 3);
 }
 

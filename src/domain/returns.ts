@@ -78,14 +78,18 @@ export function trailingYield(divs: Point[], price: number, today: number): numb
   return (sum / price) * 100;
 }
 
+/** 원금 감소를 따지는 분배 상품 기준: 1년 분배율 3% 이상 */
+export const INCOME_YIELD_MIN = 3;
+
 /**
- * 원금 감소 여부: 실제 수익이 분배율보다 크게 낮거나(가격이 분배만큼 빠짐) 마이너스면 true.
- * gapPt: 분배율 - 실제 수익(%p)이 이 값 이상이면 '크게 낮음'.
+ * 원금 감소 여부(분배금이 원금을 깎는지): 1년 분배율이 3% 이상인 분배 상품에서
+ * 실제 수익이 분배율보다 크게 낮거나(가격이 분배만큼 빠짐) 마이너스면 true.
+ * 분배가 거의 없는 성장형의 가격 하락은 '원금 감소'가 아니라 시장 손실이라 넣지 않는다.
+ * gapPt: 분배율 − 실제 수익(%p)이 이 값 이상이면 '크게 낮음'.
  */
 export function erodesPrincipal(totalPct: number | null, yieldPct: number | null, gapPt = 3): boolean {
-  if (totalPct === null) return false;
-  if (totalPct < 0) return true;
-  return yieldPct !== null && yieldPct - totalPct >= gapPt;
+  if (totalPct === null || yieldPct === null || yieldPct < INCOME_YIELD_MIN) return false;
+  return totalPct < 0 || yieldPct - totalPct >= gapPt;
 }
 
 /** 1년 최고·최저와 지금 가격의 위치(0~100%) */

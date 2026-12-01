@@ -7,7 +7,7 @@ import { join } from "node:path";
 import type { EtfInfo } from "../../src/domain/etf";
 import { ymd } from "../../src/domain/returns";
 import {
-  downsample, parseDataGoKrEtf, parseFinlife, parseNaverInfo, parseNaverList, parseYahooChart, summarize, topByProvider,
+  cleanDividends, downsample, parseDataGoKrEtf, parseFinlife, parseNaverInfo, parseNaverList, parseYahooChart, summarize, topByProvider,
   type History, type NaverInfo, type RateItem,
 } from "./build";
 
@@ -111,6 +111,9 @@ export async function runCollect(opts: RunOptions): Promise<Meta> {
     let info: NaverInfo | null = null;
     try {
       hist = parseYahooChart(await fetchJson(`https://query1.finance.yahoo.com/v8/finance/chart/${row.itemcode}.KS?range=10y&interval=1d&events=div`));
+      const cleaned = cleanDividends(hist);
+      hist = cleaned.hist;
+      for (const [day, amount] of cleaned.dropped) fail(row.itemcode, "분배금 자료 이상(버림)", `${day} 주당 ${amount}원`);
     } catch (e) { fail(row.itemcode, "가격·분배금(Yahoo)", e); }
     try {
       info = parseNaverInfo(await fetchJson(`https://m.stock.naver.com/api/stock/${row.itemcode}/integration`));

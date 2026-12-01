@@ -68,6 +68,19 @@ export function parseYahooChart(json: unknown): History {
   return { p, d, firstTrade: res.meta?.firstTradeDate ? toYmdKst(res.meta.firstTradeDate) : null };
 }
 
+/** 그날 가격의 20%가 넘는 분배금 한 건은 자료 오류로 보고 버린다(예: 381560 2026-04-29 주당 287,320원, Yahoo 자료 오류).
+ *  ETF 분배금은 한 번에 가격의 몇 % 수준이다. (정리한 이력, 버린 건) */
+export function cleanDividends(h: History, maxRatio = 0.2): { hist: History; dropped: Point[] } {
+  const dropped: Point[] = [];
+  const d = h.d.filter(([day, amount]) => {
+    const price = [...h.p].reverse().find(([x]) => x <= day)?.[1] ?? h.p[0]?.[1];
+    const ok = !price || amount / price <= maxRatio;
+    if (!ok) dropped.push([day, amount]);
+    return ok;
+  });
+  return { hist: { ...h, d }, dropped };
+}
+
 /** 월요일 시작 주 번호 */
 const weekKey = (n: number) => Math.floor((Date.UTC(Math.floor(n / 10000), Math.floor((n % 10000) / 100) - 1, n % 100) / 86400000 + 3) / 7);
 

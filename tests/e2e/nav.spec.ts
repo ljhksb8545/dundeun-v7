@@ -1,7 +1,9 @@
 // S1: 휴대폰은 아래 탭, PC는 왼쪽 메뉴로 세 화면 + 설정 이동
 import { expect, test } from "@playwright/test";
+import { useFixtureMarket } from "./helpers";
 
 test("탭 이동과 설정", async ({ page }, info) => {
+  await useFixtureMarket(page);
   await page.goto("./");
   await expect(page.locator("h1")).toHaveText("내 목표");
   const menu = info.project.name === "phone" ? page.locator("nav.tabbar") : page.locator("nav.sidenav");

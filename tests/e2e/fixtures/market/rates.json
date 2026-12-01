@@ -1,0 +1,1 @@
+{"updatedAt":"2026-12-01T14:32:11.221Z","status":"ok","items":[{"kind":"예금","provider":"가은행","name":"가 정기예금","rate":3.6,"baseRate":3.1,"termMonths":12,"joinWay":null},{"kind":"적금","provider":"나은행","name":"나 적금","rate":4.1,"baseRate":3.5,"termMonths":12,"joinWay":null}]}
