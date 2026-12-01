@@ -2,6 +2,9 @@
 import { expect, test } from "@playwright/test";
 import { open } from "./helpers";
 
+// 다른 시험과 동시에 돌면 이 PC가 바빠 느려질 수 있어 두 번까지 다시 잰다(혼자 돌리면 0.3초 안팎).
+test.describe.configure({ retries: 2 });
+
 test("첫 화면이 2초 안에 뜬다(캐시 있음)", async ({ page }) => {
   // 내 데이터 한 계좌를 넣어 두고
   await open(page, "#/holdings/import");
