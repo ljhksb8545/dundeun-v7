@@ -17,6 +17,8 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.15.0",
     "@capacitor/core": "^8.6.3",
+    "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/share": "^8.0.3",
     "@capawesome/capacitor-google-sign-in": "^0.1.4",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
@@ -28,6 +30,8 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/cli": "^8.6.3",
     "@playwright/test": "^1.65.1",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.6",

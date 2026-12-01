@@ -20,8 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -29,7 +29,7 @@ jobs:
       - run: npm test
       - name: 최근 시장 데이터 가져오기(캐시)
         id: data
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: public/data
           key: market-data-none
@@ -42,7 +42,7 @@ jobs:
         run: npx tsx scripts/collect/run.ts --out public/data
       - name: 처음 받은 데이터를 캐시에 남기기
         if: steps.data.outputs.cache-matched-key == ''
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: public/data
           key: market-data-${{ github.run_id }}
@@ -50,7 +50,7 @@ jobs:
         env:
           VITE_GOOGLE_CLIENT_ID_WEB: ${{ vars.GOOGLE_CLIENT_ID_WEB }}
         run: npm run build
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -62,4 +62,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
