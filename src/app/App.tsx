@@ -1,0 +1,71 @@
+// 앱 틀: 휴대폰은 아래 탭 3개, PC(폭 900px 이상)는 왼쪽 세로 메뉴. 설정은 오른쪽 위 톱니바퀴 하나.
+import { lazy, Suspense } from "react";
+import { IconExplore, IconGear, IconGoal, IconHoldings, LogoMark } from "./icons";
+import { go, TABS, useRoute, type TabId } from "./router";
+import { useThemeMode } from "./themeMode";
+import Goal from "../screens/Goal";
+
+// 첫 화면(내 목표)만 바로 싣고, 나머지는 눌렀을 때 불러온다(첫 화면 2초 안 목표).
+const Holdings = lazy(() => import("../screens/Holdings"));
+const Explore = lazy(() => import("../screens/Explore"));
+const Settings = lazy(() => import("../screens/Settings"));
+
+const TAB_ICON: Record<TabId, (p: { size?: number }) => React.ReactElement> = {
+  goal: IconGoal,
+  holdings: IconHoldings,
+  explore: IconExplore,
+};
+
+function TabButtons() {
+  const route = useRoute();
+  return (
+    <>
+      {TABS.map((t) => {
+        const Icon = TAB_ICON[t.id];
+        return (
+          <button key={t.id} type="button" className="tab" data-tab={t.id}
+            aria-current={route.tab === t.id ? "page" : undefined} onClick={() => go(t.id)}>
+            <Icon size={24} />
+            <span>{t.label}</span>
+          </button>
+        );
+      })}
+    </>
+  );
+}
+
+export default function App() {
+  const route = useRoute();
+  const [themeMode, setThemeMode] = useThemeMode();
+  const title = route.tab === "settings" ? "설정" : TABS.find((t) => t.id === route.tab)?.label ?? "든든연금";
+
+  return (
+    <div className="shell">
+      <nav className="sidenav" aria-label="주 메뉴">
+        <div className="brand-mark"><LogoMark size={30} /> 든든연금</div>
+        <TabButtons />
+      </nav>
+      <div className="content">
+        <header className="topbar">
+          <div className="brand-mark"><LogoMark size={26} /></div>
+          <h1>{title}</h1>
+          <button type="button" className="icon-btn" aria-label="설정" data-testid="open-settings"
+            onClick={() => go("settings")}>
+            <IconGear />
+          </button>
+        </header>
+        <main className="main" id="main">
+          <Suspense fallback={<p className="muted">불러오는 중이에요…</p>}>
+            {route.tab === "goal" && <Goal />}
+            {route.tab === "holdings" && <Holdings parts={route.parts} />}
+            {route.tab === "explore" && <Explore parts={route.parts} />}
+            {route.tab === "settings" && <Settings themeMode={themeMode} onThemeMode={setThemeMode} />}
+          </Suspense>
+        </main>
+      </div>
+      <nav className="tabbar" aria-label="아래 메뉴">
+        <TabButtons />
+      </nav>
+    </div>
+  );
+}
