@@ -1,6 +1,6 @@
 # 든든연금 v7 진행 기록
 
-**현재 위치:** S8 완료 → 다음 S9
+**현재 위치:** S9 완료 → 다음 S10
 
 | 단계 | 내용 | 상태 | 태그 |
 |---|---|---|---|
@@ -12,7 +12,7 @@
 | S6 | 화면 완성 | 완료 | v7-s6 |
 | S7 | AI 설명·사진 인식(선택) | 완료 | v7-s7 |
 | S8 | 구글 드라이브 동기화 | 완료 | v7-s8 |
-| S9 | 배포(웹·아이폰·PC·안드로이드) | 대기 | |
+| S9 | 배포(웹·아이폰·PC·안드로이드) | 완료 | v7-s9 |
 | S10 | 마무리 | 대기 | v7 |
 
 ## 결정 사항
@@ -117,6 +117,20 @@
 - 토큰은 메모리에만(1시간). 만료되면 "다시 연결" 단추. 테스트 모드로 두면 7일마다 다시 허락해야 하므로 PART D에서 "프로덕션으로 게시"를 안내한다(출처: https://support.google.com/cloud/answer/15549945 , 2026-12-01 확인).
 - 시험: Vitest +7(결정 규칙 8경우, 지문 순서 무관, 메모리 가짜 드라이브로 만들기·찾기·내려받기·바꾸기·401, 두 기기 흐름(PC 올림 → 새 휴대폰 내려받기·자동 백업 → 휴대폰 변경 올림 → PC 내려받기), 충돌 → 드라이브 것 선택 → 이 기기 것은 자동 백업에 남음, 연결 안 함·빈 데이터면 요청 없음), Playwright +2(ID 없으면 "설정 전"·구글 요청 0번). 진짜 구글 계정은 쓰지 않았다.
 - **사용자가 할 일(PART D에 적음):** Google Cloud 콘솔에서 Drive API 사용 설정 → Google 인증 플랫폼(브랜딩·대상: 외부·데이터 액세스: drive.appdata) → 클라이언트 만들기(웹: 승인된 JavaScript 원본 = Pages 주소, 안드로이드: kr.dundeun.pension + 서명 SHA-1) → 웹 클라이언트 ID를 Claude Code에 알려 주면 저장소 변수로 넣고 다시 빌드.
+
+## S9 메모 — 배포
+- **저장소:** https://github.com/ljhksb8545/dundeun-v7 — **공개 저장소**. 계정 요금제가 Free라 비공개 저장소에서는 GitHub Pages를 쓸 수 없어서(명세 허용) 공개로 했다. 올라가는 것은 코드·문서·시험용 고정 시장 자료뿐이고 개인 데이터는 없다.
+  - 올리기 전 점검에서 나온 것과 조치(아직 한 번도 올리기 전이라 기록을 고쳐 씀): 커밋 작성자 이메일이 개인 Gmail → GitHub noreply 주소로 전체 기록 변경(앞으로도 이 저장소는 noreply). PROGRESS의 바탕화면 경로(한글 사용자 이름)와 실제 자산 합계, 코드 주석 예시의 실제 합계 → 지움/일반 예시로 바꿈. 바꾼 뒤 전체 기록에서 다시 검색 0건.
+  - `public/data/`(수집 자료)·`.env`·서명 키는 .gitignore. 수집 자료는 Actions 캐시에만 있다.
+- **웹(아이폰·PC 공통):** https://ljhksb8545.github.io/dundeun-v7/ — `pages.yml`(main에 올리면 시험 → 시장 자료 캐시(없으면 수집) → 빌드 → Pages). 첫 실행 성공(2분 55초). 배포된 주소를 Edge로 열어 확인: 샘플 → 내 목표 0.7초, ETF 상세, 시장 자료 1,191개·12월 2일 기준, 서비스 워커 등록, 화면 오류 없음. 데이터 JSON은 `Access-Control-Allow-Origin: *`라 앱에서도 받을 수 있다.
+- **안드로이드:** `android.yml`(main에 올리면 웹 빌드(시장 자료 주소 = SITE_URL/data/) → `cap sync` → 서명 릴리스 APK → 15MB 넘으면 실패 → GitHub Releases). 첫 실행 성공(2분 13초): `android-v7.0.1`, **4.4MB**, 서명 확인(apksigner V2, 인증서 SHA-1 06:C2:19:38:27:CF:77:C1:EB:D6:FD:83:A9:AE:F7:E9:0B:13:43:A9 = 로컬 키와 같음).
+  - 받는 곳: https://github.com/ljhksb8545/dundeun-v7/releases/latest — GitHub가 파일 이름의 한글을 바꿔 버려서 파일은 `dundeun-v7.0.N.apk`, 화면에 보이는 이름(라벨)은 `든든연금-v7.0.N.apk`.
+  - 버전: 7.0.(Actions 실행 번호). versionCode = 실행 번호라 올릴 때마다 커져서 덮어 설치된다.
+  - 앱 ID kr.dundeun.pension, minSdk 26(안드로이드 8.0), targetSdk 36, Capacitor 8.
+  - 안드로이드에서 백업 내보내기는 공유 창(@capacitor/filesystem + @capacitor/share)으로 드라이브·카톡·파일 앱에 저장.
+- **서명 키:** `%USERPROFILE%\Documents\든든연금_서명키\`(dundeun-release.jks, 별칭 dundeun, RSA 4096, 100년, 비밀번호 메모 파일 같은 폴더). GitHub에는 Secrets `ANDROID_KEYSTORE_BASE64`·`ANDROID_KEYSTORE_PASSWORD`로만. 저장소 밖.
+- **저장소 변수:** `SITE_URL`. 아직 없는 것(정상): Secrets `DATA_GO_KR_KEY`·`FSS_KEY`(금리 0건 — 키를 넣으면 다음 수집부터 채워짐), 변수 `GOOGLE_CLIENT_ID_WEB`(동기화 "설정 전").
+- Actions는 2026-12 현재 최신판(checkout v7, setup-node v7, setup-java v6, cache v6, upload-pages-artifact v5, deploy-pages v5).
 
 ## 세법 확인 기록 (2026-12-01 웹 검색)
 | 항목 | 값 | 출처 |
