@@ -22,3 +22,16 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# 든든연금 v7
+.env*
+*.keystore
+*.jks
+android/app/build/
+android/build/
+android/.gradle/
+android/app/release/
+android/local.properties
+test-results/
+playwright-report/
+coverage/
