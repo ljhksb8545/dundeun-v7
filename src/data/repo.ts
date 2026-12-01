@@ -186,3 +186,23 @@ export async function replaceAll(data: AppData, reason: string, d: DundeunDB = d
 }
 
 export { readAll };
+
+// ── 가져오기 반영(엑셀·붙여넣기·사진·수동) ─────────────────────────────
+
+/** 미리보기에서 고른 결과(그 계좌의 새 종목 목록)를 저장하고, 예수금·이 달 평가액 기록을 남긴다. */
+export async function applyImportToAccount(accountId: string, holdings: Holding[], cash: number | null, d: DundeunDB = db()): Promise<Snapshot> {
+  await d.transaction("rw", [d.holdings, d.cash], async () => {
+    await d.holdings.where("accountId").equals(accountId).delete();
+    await d.holdings.bulkPut(holdings.map((h) => ({ ...h, accountId, id: `${accountId}:${h.code || `name:${h.name}`}` })));
+    if (cash !== null) await d.cash.put({ accountId, amount: Math.max(0, cash), updatedAt: nowIso() });
+  });
+  const snap = await recordSnapshot(accountId, d);
+  afterChange("가져오기 반영");
+  return snap;
+}
+
+/** 엑셀 열 설정을 머리글 모양별로 기억한다. */
+export async function saveImportProfile(signature: string, columns: Record<string, number>, d: DundeunDB = db()): Promise<void> {
+  await d.importProfiles.put({ id: signature, columns, savedAt: nowIso() });
+  afterChange("엑셀 열 설정");
+}
