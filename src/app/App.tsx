@@ -43,6 +43,8 @@ export default function App() {
   const refreshMarket = useApp((s) => s.refreshMarket);
   // 시작할 때 시장 자료(바뀐 것만) 받기
   useEffect(() => { void refreshMarket(); }, [refreshMarket]);
+  // 동기화: 구글 클라이언트 ID가 있을 때만 코드가 일을 한다(연결돼 있으면 열 때 확인 + 저장 때 올리기)
+  useEffect(() => { let stop = () => {}; void import("../sync/engine").then((m) => { stop = m.startSync(); }); return () => stop(); }, []);
   const title = route.tab === "settings" ? "설정" : TABS.find((t) => t.id === route.tab)?.label ?? "든든연금";
 
   return (
